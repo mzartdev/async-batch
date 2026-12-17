@@ -1,0 +1,56 @@
+{
+  "name": "@mzartdev/async-batch",
+  "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Run a finite batch of async tasks with concurrency control and explicit stop semantics.",
+  "license": "MIT",
+  "author": "MZ Art-Dev Mateusz Zastawny",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mzartdev/async-batch.git"
+  },
+  "homepage": "https://github.com/mzartdev/async-batch#readme",
+  "bugs": {
+    "url": "https://github.com/mzartdev/async-batch/issues"
+  },
+  "keywords": [
+    "async",
+    "batch",
+    "concurrency",
+    "promise",
+    "cancellation",
+    "typescript",
+    "javascript"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "test:consumer": "node scripts/test-consumer-install.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "jest": "30.5.2",
+    "typescript": "7.1.2"
+  }
+}

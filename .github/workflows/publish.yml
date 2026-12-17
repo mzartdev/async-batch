@@ -1,0 +1,55 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Verify release commit and tag
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The release commit must be part of main."
+            exit 1
+          fi
+          expected_tag="v$(node -p 'require("./package.json").version')"
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || "$RELEASE_TAG" != "$expected_tag" ]]; then
+            echo "::error::Use a stable release tag matching the package version ($expected_tag)."
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm test -- --runInBand
+      - run: npm audit --audit-level=high
+      - name: Verify npm tarball
+        id: pack
+        shell: bash
+        run: |
+          filename=$(npm pack --json --pack-destination "$RUNNER_TEMP" | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))[0].filename')
+          tarball="$RUNNER_TEMP/$filename"
+          npm run test:consumer -- "$tarball"
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+      - name: Publish verified tarball
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: npm publish "$TARBALL"

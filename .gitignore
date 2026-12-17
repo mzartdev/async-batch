@@ -1,0 +1,5 @@
+/dist/
+/.jest-dist/
+/node_modules/
+/coverage/
+/ROADMAP.md
