@@ -74,6 +74,12 @@ concurrency or tell which items completed after a stop. If you only need to
 wait on promises that are already running, use `Promise.all()` or
 `Promise.allSettled()`. If work arrives continuously, use a queue instead.
 
+## Runnable examples
+
+The [async-batch-examples repository](https://github.com/mzartdev/async-batch-examples)
+has two runnable Node.js demos that show the difference between `stop()` and
+`abort()` with concurrent HTTP requests against a local server.
+
 ## Contract
 
 Both `runBatch` and the `AsyncBatch` constructor take an array and a positive safe
