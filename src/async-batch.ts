@@ -88,7 +88,7 @@ export class AsyncBatch<T, R> implements BatchHandle<R> {
   async #execute(item: T, index: number): Promise<BatchOutcome<R>> {
     try {
       const worker = this.#worker;
-      const value = await worker(item, { index, signal: this.#controller.signal });
+      const value = await worker(item, { index, signal: this.#controller.signal, stop: this.stop });
       return { status: BatchOutcomeStatus.Fulfilled, value };
     } catch (reason) {
       return { status: BatchOutcomeStatus.Rejected, reason };

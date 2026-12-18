@@ -96,7 +96,21 @@ initial work in a microtask, and `runBatch()` calls it for you.
 | `abort(reason?)` | Permanently prevents new starts and aborts the shared worker signal. Can also signal active tasks while a stopped batch is draining. |
 | `result` | Resolves after all started workers settle and no more can start. A prepared batch stays pending until you start, stop, or abort it. |
 
-Workers receive `{ index, signal }`. An abort is cooperative: pass the signal
+Workers receive `{ index, signal, stop }`. Call `stop()` from a worker to stop
+starting new tasks without interrupting that worker or others already running.
+For example, stop scheduling once a worker finds a match:
+
+```ts
+const batch = runBatch(ids, async (id, { signal, stop }) => {
+  const item = await loadItem(id, { signal });
+  if (matches(item)) stop();
+  return item;
+}, { concurrency: 4 });
+
+const outcomes = await batch.result;
+```
+
+An abort is cooperative: pass the signal
 to an API that supports it, or handle it in the worker. If a worker ignores the
 signal, `result` still waits for that worker. Stopping or aborting does not undo
 side effects from work already started.
