@@ -108,6 +108,29 @@ describe('AsyncBatch', () => {
   });
 
   describe('stop()', () => {
+    test('a worker can stop new starts without aborting itself or another active worker', async () => {
+      const secondStarted = Promise.withResolvers<void>();
+      const worker = jest.fn<BatchWorker<number, boolean>>(async (item, { signal, stop }) => {
+        if (item === 1) {
+          await secondStarted.promise;
+          stop();
+        } else if (item === 2) {
+          secondStarted.resolve();
+          await setImmediate();
+        }
+        return signal.aborted;
+      });
+      const batch = new AsyncBatch([1, 2, 3], worker, { concurrency: 2 });
+      batch.start();
+
+      await expect(batch.result).resolves.toEqual([
+        { status: BatchOutcomeStatus.Fulfilled, value: false },
+        { status: BatchOutcomeStatus.Fulfilled, value: false },
+        { status: BatchOutcomeStatus.NotStarted },
+      ] satisfies readonly BatchOutcome<boolean>[]);
+      expect(worker).toHaveBeenCalledTimes(2);
+    });
+
     test('drains four active tasks and reports every input in order without starting more', async () => {
       const items = Array.from({ length: 20 }, (_, index) => index);
       const first = Promise.withResolvers<string>();
