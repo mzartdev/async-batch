@@ -5,11 +5,13 @@ import type { BatchWorker } from './types/batch-worker.type.js';
 
 export { AsyncBatch };
 export { BatchOutcomeStatus } from './enums/batch-outcome-status.enum.js';
+export { BatchStopMode } from './enums/batch-stop-mode.enum.js';
 export type { BatchContext } from './interfaces/batch-context.interface.js';
 export type { BatchFulfilledOutcome } from './interfaces/batch-fulfilled-outcome.interface.js';
 export type { BatchHandle, BatchOptions, BatchWorker };
 export type { BatchNotStartedOutcome } from './interfaces/batch-not-started-outcome.interface.js';
 export type { BatchRejectedOutcome } from './interfaces/batch-rejected-outcome.interface.js';
+export type { BatchStopOptions } from './interfaces/batch-stop-options.interface.js';
 export type { BatchOutcome } from './types/batch-outcome.type.js';
 
 /**

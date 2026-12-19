@@ -3,6 +3,7 @@ import { describe, expect, jest, test } from '@jest/globals';
 import {
   AsyncBatch,
   BatchOutcomeStatus,
+  BatchStopMode,
   type BatchNotStartedOutcome,
   type BatchOutcome,
   type BatchWorker,
@@ -108,6 +109,30 @@ describe('AsyncBatch', () => {
   });
 
   describe('stop()', () => {
+    test('rejects an unsupported mode and lists the supported values', () => {
+      const { stop } = new AsyncBatch([1], (item) => item, { concurrency: 1 });
+      expect(() => {
+        // @ts-expect-error Exercise invalid input from a JavaScript caller.
+        stop({ mode: 'invalid' });
+      }).toThrow(new RangeError('stop mode must be one of: drain, abort'));
+    });
+
+    test('a worker can request cancellation before another worker starts', async () => {
+      const worker = jest.fn<BatchWorker<number, never>>((_, { signal, stop }) => {
+        stop({ mode: BatchStopMode.Abort });
+        signal.throwIfAborted();
+        throw new Error('Expected the worker signal to be aborted');
+      });
+      const batch = new AsyncBatch([1, 2], worker, { concurrency: 2 });
+      batch.start();
+
+      await expect(batch.result).resolves.toEqual([
+        { status: BatchOutcomeStatus.Rejected, reason: expect.objectContaining({ name: 'AbortError' }) },
+        { status: BatchOutcomeStatus.NotStarted },
+      ]);
+      expect(worker).toHaveBeenCalledTimes(1);
+    });
+
     test('a worker can stop new starts without aborting itself or another active worker', async () => {
       const secondStarted = Promise.withResolvers<void>();
       const worker = jest.fn<BatchWorker<number, boolean>>(async (item, { signal, stop }) => {
@@ -292,6 +317,7 @@ describe('AsyncBatch', () => {
       batch.pause();
       batch.resume();
       batch.stop();
+      batch.stop({ mode: BatchStopMode.Abort });
       batch.abort();
 
       expect(onAbort).not.toHaveBeenCalled();
