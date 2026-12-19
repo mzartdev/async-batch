@@ -1,9 +1,13 @@
 import { BatchOutcomeStatus } from './enums/batch-outcome-status.enum.js';
 import { BatchState } from './enums/batch-state.enum.js';
+import { BatchStopMode } from './enums/batch-stop-mode.enum.js';
 import type { BatchHandle } from './interfaces/batch-handle.interface.js';
 import type { BatchOptions } from './interfaces/batch-options.interface.js';
+import type { BatchStopOptions } from './interfaces/batch-stop-options.interface.js';
 import type { BatchOutcome } from './types/batch-outcome.type.js';
 import type { BatchWorker } from './types/batch-worker.type.js';
+
+const BATCH_STOP_MODES = Object.values(BatchStopMode);
 
 /** Prepares a fixed batch with bounded concurrency. Call start() to begin. */
 export class AsyncBatch<T, R> implements BatchHandle<R> {
@@ -68,11 +72,23 @@ export class AsyncBatch<T, R> implements BatchHandle<R> {
     }
   }
 
-  /** Permanently prevents new starts and lets active workers settle. */
-  stop(): void {
-    if (this.#state !== BatchState.Finished) {
-      this.#state = BatchState.Stopped;
-      this.#pump();
+  /**
+   * Stops new starts and drains active workers by default, or signals them in abort mode.
+   * @throws {RangeError} If `mode` is not a supported stop mode.
+   */
+  stop({ mode = BatchStopMode.Drain }: BatchStopOptions = {}): void {
+    switch (mode) {
+      case BatchStopMode.Drain:
+        if (this.#state !== BatchState.Finished) {
+          this.#state = BatchState.Stopped;
+          this.#pump();
+        }
+        return;
+      case BatchStopMode.Abort:
+        this.abort();
+        return;
+      default:
+        throw new RangeError(`stop mode must be one of: ${BATCH_STOP_MODES.join(', ')}`);
     }
   }
 

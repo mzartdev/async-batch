@@ -92,7 +92,7 @@ initial work in a microtask, and `runBatch()` calls it for you.
 | `start()` | Starts a prepared `AsyncBatch` once. Has no effect after the first start, stop, or abort. Returns `void`. |
 | `pause()` | Prevents new tasks from starting in a started batch. Active tasks continue. |
 | `resume()` | Starts scheduling again after a pause. Does not start a prepared batch or restart a stopped one. |
-| `stop()` | Permanently prevents new starts and lets active tasks settle. |
+| `stop(options?)` | Permanently prevents new starts. `BatchStopMode.Drain` (the default) lets active tasks settle; `BatchStopMode.Abort` signals them to cancel, just like `abort()`. |
 | `abort(reason?)` | Permanently prevents new starts and aborts the shared worker signal. Can also signal active tasks while a stopped batch is draining. |
 | `result` | Resolves after all started workers settle and no more can start. A prepared batch stays pending until you start, stop, or abort it. |
 
@@ -110,6 +110,10 @@ const batch = runBatch(ids, async (id, { signal, stop }) => {
 const outcomes = await batch.result;
 ```
 
+Import `BatchStopMode` from `@mzartdev/async-batch` and call
+`stop({ mode: BatchStopMode.Abort })` on the batch handle or in a worker to
+request cancellation. Use `abort(reason)` on the handle to supply a custom reason.
+Unsupported stop modes throw `RangeError` synchronously.
 An abort is cooperative: pass the signal
 to an API that supports it, or handle it in the worker. If a worker ignores the
 signal, `result` still waits for that worker. Stopping or aborting does not undo

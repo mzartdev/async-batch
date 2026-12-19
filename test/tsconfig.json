@@ -1,12 +1,12 @@
 {
-  "extends": "./tsconfig.json",
+  "extends": "../tsconfig.json",
   "compilerOptions": {
-    "rootDir": "./test",
-    "outDir": "./.jest-dist",
+    "rootDir": ".",
+    "outDir": "../.jest-dist",
     "declaration": false,
     "sourceMap": true,
     "inlineSources": true,
     "types": ["node"]
   },
-  "include": ["test/**/*.test.ts"]
+  "include": ["**/*.test.ts"]
 }

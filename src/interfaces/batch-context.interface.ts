@@ -1,6 +1,8 @@
+import type { BatchStopOptions } from './batch-stop-options.interface.js';
+
 export interface BatchContext {
   readonly index: number;
   readonly signal: AbortSignal;
-  /** Prevents new workers from starting without aborting active workers. */
-  readonly stop: () => void;
+  /** Stops new starts and drains active workers by default, or signals them in abort mode. */
+  readonly stop: (options?: BatchStopOptions) => void;
 }

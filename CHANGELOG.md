@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0]
+
+### Added
+
+- Batch handles and worker contexts accept `stop({ mode: BatchStopMode.Abort })` to stop
+  scheduling and signal active workers to cancel. Plain `stop()` still drains,
+  and `abort(reason?)` remains available.
+
 ## [0.2.0]
 
 ### Added
@@ -22,5 +30,6 @@
 - Pause, resume, stop, or cooperatively abort a batch. The report preserves
   input order and distinguishes fulfilled, rejected, and not-started tasks.
 
+[0.3.0]: https://github.com/mzartdev/async-batch/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mzartdev/async-batch/releases/tag/v0.2.0
 [0.1.0]: https://github.com/mzartdev/async-batch/releases/tag/v0.1.0
