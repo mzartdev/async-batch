@@ -157,6 +157,10 @@ the source, and Dependabot checks npm and GitHub Actions updates.
 
 See [SECURITY.md](./SECURITY.md) for how to report a vulnerability.
 
+## Maintainer
+
+Maintained by [Mateusz Zastawny](https://github.com/mzartdev) · [MZ Art-Dev](https://mzartdev.com)
+
 ## License
 
 [MIT](./LICENSE)
